@@ -73,7 +73,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
                       m.direction === "out" ? (m.sender === "staff" ? "bg-sage/25" : "bg-ink text-white") : "bg-stone-100"
                     }`}
                   >
-                    <div className="whitespace-pre-wrap">{m.body}</div>
+                    <div className="whitespace-pre-wrap [overflow-wrap:anywhere]">{m.body}</div>
                     <div className={`mt-1 text-[11px] ${m.direction === "out" && m.sender !== "staff" ? "text-white/50" : "text-muted"}`}>
                       {m.sender === "kai" ? "Kai" : m.sender === "staff" ? "Staff" : "Patient"} · {CHANNEL_LABEL[m.channel]} ·{" "}
                       {formatDateTime(m.createdAt, clinic.timezone)}
