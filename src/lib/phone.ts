@@ -1,7 +1,7 @@
 /** Normalise Australian phone numbers to E.164 (+61...). Leaves other international numbers alone. */
 export function normalizePhone(raw: string | null | undefined): string | null {
   if (!raw) return null;
-  let s = raw.replace(/^whatsapp:/i, "").replace(/[^\d+]/g, "");
+  const s = raw.replace(/^whatsapp:/i, "").replace(/[^\d+]/g, "");
   if (!s) return null;
   if (s.startsWith("+")) return s;
   if (s.startsWith("61")) return "+" + s;
@@ -21,6 +21,10 @@ export function displayPhone(e164: string | null | undefined): string {
   if (e164.startsWith("+614") && e164.length === 12) {
     const n = "0" + e164.slice(3);
     return `${n.slice(0, 4)} ${n.slice(4, 7)} ${n.slice(7)}`;
+  }
+  if (/^\+61[2378]\d{8}$/.test(e164)) {
+    const n = "0" + e164.slice(3);
+    return `${n.slice(0, 2)} ${n.slice(2, 6)} ${n.slice(6)}`;
   }
   return e164;
 }

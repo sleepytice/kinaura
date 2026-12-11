@@ -13,7 +13,8 @@
     "db:reset": "tsx src/db/seed.ts --reset",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "vercel-build": "drizzle-kit migrate && next build"
+    "vercel-build": "drizzle-kit migrate && next build",
+    "nookal:check": "tsx scripts/nookal-check.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
@@ -24,6 +25,7 @@
     "postgres": "^4.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
