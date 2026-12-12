@@ -8,16 +8,16 @@ import {
   IntakeTurnSchema,
   PlanDraftSchema,
   PlanRevisionSchema,
-  type KaiContext,
-  type KaiEngine,
+  type KinaContext,
+  type KinaEngine,
   type TranscriptLine,
 } from "./engine";
-import { CHECKIN_SYSTEM, KAI_SYSTEM, PLAN_SYSTEM, REVISE_SYSTEM, renderContext, renderFacts, renderTranscript } from "./prompts";
+import { CHECKIN_SYSTEM, KINA_SYSTEM, PLAN_SYSTEM, REVISE_SYSTEM, renderContext, renderFacts, renderTranscript } from "./prompts";
 
-export class KaiRefusalError extends Error {}
+export class KinaRefusalError extends Error {}
 
-/** Kai on Claude. Each step is one structured-output call; the workflow is driven by code, not the model. */
-export class ClaudeKai implements KaiEngine {
+/** Kina on Claude. Each step is one structured-output call; the workflow is driven by code, not the model. */
+export class ClaudeKina implements KinaEngine {
   readonly mode = "live" as const;
   private client = new Anthropic();
 
@@ -28,7 +28,7 @@ export class ClaudeKai implements KaiEngine {
     effort: "low" | "medium" | "high",
   ): Promise<z.infer<S>> {
     const res = await this.client.beta.messages.parse({
-      model: config.kaiModel,
+      model: config.kinaModel,
       max_tokens: 16000,
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
@@ -36,21 +36,21 @@ export class ClaudeKai implements KaiEngine {
       messages: [{ role: "user", content: user }],
       output_config: { effort, format: betaZodOutputFormat(schema) },
     });
-    if (res.stop_reason === "refusal") throw new KaiRefusalError("Kai declined to answer");
-    if (!res.parsed_output) throw new Error(`Kai returned no parsable output (stop_reason=${res.stop_reason})`);
+    if (res.stop_reason === "refusal") throw new KinaRefusalError("Kina declined to answer");
+    if (!res.parsed_output) throw new Error(`Kina returned no parsable output (stop_reason=${res.stop_reason})`);
     return res.parsed_output as z.infer<S>;
   }
 
-  intakeTurn(ctx: KaiContext, transcript: TranscriptLine[], known: IntakeFacts | null) {
+  intakeTurn(ctx: KinaContext, transcript: TranscriptLine[], known: IntakeFacts | null) {
     return this.run(
-      KAI_SYSTEM,
-      `${renderContext(ctx)}\n\nFacts gathered so far: ${renderFacts(known)}\n\nConversation so far (latest last):\n${renderTranscript(transcript)}\n\nWrite Kai's next message and update the facts.`,
+      KINA_SYSTEM,
+      `${renderContext(ctx)}\n\nFacts gathered so far: ${renderFacts(known)}\n\nConversation so far (latest last):\n${renderTranscript(transcript)}\n\nWrite Kina's next message and update the facts.`,
       IntakeTurnSchema,
       "low",
     );
   }
 
-  draftPlan(ctx: KaiContext, transcript: TranscriptLine[], facts: IntakeFacts) {
+  draftPlan(ctx: KinaContext, transcript: TranscriptLine[], facts: IntakeFacts) {
     return this.run(
       PLAN_SYSTEM,
       `${renderContext(ctx)}\n\nIntake facts: ${renderFacts(facts)}\n\nConversation:\n${renderTranscript(transcript)}\n\nDraft the physio briefing and the patient's interim plan.`,
@@ -59,7 +59,7 @@ export class ClaudeKai implements KaiEngine {
     );
   }
 
-  revisePlan(ctx: KaiContext, plan: PlanContent, report: string, instruction: string, reviewChat: { role: string; body: string }[]) {
+  revisePlan(ctx: KinaContext, plan: PlanContent, report: string, instruction: string, reviewChat: { role: string; body: string }[]) {
     return this.run(
       REVISE_SYSTEM,
       `${renderContext(ctx)}\n\nBriefing:\n${report}\n\nCurrent plan (JSON):\n${JSON.stringify(plan)}\n\nEarlier review chat:\n${reviewChat
@@ -70,7 +70,7 @@ export class ClaudeKai implements KaiEngine {
     );
   }
 
-  checkIn(ctx: KaiContext, planTitle: string, patientReply: string) {
+  checkIn(ctx: KinaContext, planTitle: string, patientReply: string) {
     return this.run(
       CHECKIN_SYSTEM,
       `${renderContext(ctx)}\n\nTheir plan: ${planTitle}\n\nPatient's reply to "How are you going?": ${patientReply}`,

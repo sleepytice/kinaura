@@ -19,7 +19,7 @@ export type IntakeTurn = z.infer<typeof IntakeTurnSchema>;
 export const PlanDraftSchema = z.object({
   report: z
     .string()
-    .describe("Briefing for the physio in short markdown: what happened, relevant history, Kai's read, what's missing or uncertain, suggested review timing. Under 200 words."),
+    .describe("Briefing for the physio in short markdown: what happened, relevant history, Kina's read, what's missing or uncertain, suggested review timing. Under 200 words."),
   plan: PlanContentSchema,
   reviewWithinDays: z.number().int().min(0).max(28).describe("How soon the patient should be seen in person"),
 });
@@ -37,7 +37,7 @@ export const CheckInSchema = z.object({
 });
 export type CheckInResult = z.infer<typeof CheckInSchema>;
 
-export interface KaiContext {
+export interface KinaContext {
   brandName: string;
   patientFirstName: string | null;
   knownPatient: boolean;
@@ -46,17 +46,17 @@ export interface KaiContext {
 }
 
 export interface TranscriptLine {
-  from: "patient" | "kai" | "staff";
+  from: "patient" | "kina" | "staff";
   channel: string;
   text: string;
 }
 
-export interface KaiEngine {
+export interface KinaEngine {
   readonly mode: "live" | "mock";
-  intakeTurn(ctx: KaiContext, transcript: TranscriptLine[], known: IntakeFacts | null): Promise<IntakeTurn>;
-  draftPlan(ctx: KaiContext, transcript: TranscriptLine[], facts: IntakeFacts): Promise<PlanDraft>;
-  revisePlan(ctx: KaiContext, plan: PlanContent, report: string, instruction: string, reviewChat: { role: string; body: string }[]): Promise<PlanRevision>;
-  checkIn(ctx: KaiContext, planTitle: string, patientReply: string): Promise<CheckInResult>;
+  intakeTurn(ctx: KinaContext, transcript: TranscriptLine[], known: IntakeFacts | null): Promise<IntakeTurn>;
+  draftPlan(ctx: KinaContext, transcript: TranscriptLine[], facts: IntakeFacts): Promise<PlanDraft>;
+  revisePlan(ctx: KinaContext, plan: PlanContent, report: string, instruction: string, reviewChat: { role: string; body: string }[]): Promise<PlanRevision>;
+  checkIn(ctx: KinaContext, planTitle: string, patientReply: string): Promise<CheckInResult>;
 }
 
 export const EMPTY_FACTS: IntakeFacts = {

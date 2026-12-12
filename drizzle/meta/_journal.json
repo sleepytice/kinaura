@@ -8,6 +8,13 @@
       "when": 1796986729982,
       "tag": "0000_living_amphibian",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797104473609,
+      "tag": "0001_rename_kai_to_kina",
+      "breakpoints": true
     }
   ]
 }

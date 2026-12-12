@@ -4,11 +4,11 @@ import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { db, schema } from "@/db";
 import { reset, seed } from "@/db/seed";
 import { handleInbound } from "@/lib/pathway/inbound";
-import { approveAndSend, askKaiToRevise, latestPlan } from "@/lib/pathway/review";
+import { approveAndSend, askKinaToRevise, latestPlan } from "@/lib/pathway/review";
 import { sendDueCheckIns } from "@/lib/pathway/checkins";
 import { MockPmsAdapter } from "@/lib/adapters/pms";
 import { pmsContext } from "@/lib/adapters/pms";
-import { screenRedFlags } from "@/lib/kai";
+import { screenRedFlags } from "@/lib/kina";
 import { normalizePhone } from "@/lib/phone";
 
 const EMMA = "+61491570006";
@@ -56,7 +56,7 @@ describe("phone + red flags", () => {
   });
 });
 
-describe("flare-up pathway (mock Kai, mock Nookal)", () => {
+describe("flare-up pathway (mock Kina, mock Nookal)", () => {
   it("matches a known patient, asks only what's missing, then briefs the physio", async () => {
     const first = await text("Hi, my right knee is playing up again after a long run on the weekend");
     const c1 = await getCase(first.caseId);
@@ -81,7 +81,7 @@ describe("flare-up pathway (mock Kai, mock Nookal)", () => {
   it("physio revises, approves; plan link sent, note written to PMS, slot offered, YES books it", async () => {
     const r = await runIntakeToBriefing();
     const staff = await alex();
-    await askKaiToRevise(clinicId, r.caseId, staff.id, "add wall sits");
+    await askKinaToRevise(clinicId, r.caseId, staff.id, "add wall sits");
     expect((await latestPlan(r.caseId))?.version).toBe(2);
 
     await approveAndSend(clinicId, r.caseId, staff.id);
@@ -117,7 +117,7 @@ describe("flare-up pathway (mock Kai, mock Nookal)", () => {
     expect(out.map((m) => m.body).join("\n")).toMatch(/someone just took that time/);
   });
 
-  it("escalates red flags without calling Kai", async () => {
+  it("escalates red flags without calling Kina", async () => {
     const r = await text("My back is killing me and I've got numbness between my legs and can't pee properly");
     expect(r.action).toBe("escalated");
     const c = await getCase(r.caseId);

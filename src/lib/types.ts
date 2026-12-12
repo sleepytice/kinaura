@@ -1,6 +1,6 @@
 import { z } from "zod/v4";
 
-/** What Kai has learned about the flare-up so far. Every field is optional until asked. */
+/** What Kina has learned about the flare-up so far. Every field is optional until asked. */
 export const IntakeFactsSchema = z.object({
   bodyArea: z.string().nullable().describe("Body part affected, e.g. 'right knee', 'lower back'"),
   onset: z.string().nullable().describe("When it started or flared, in the patient's words"),

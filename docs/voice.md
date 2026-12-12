@@ -1,8 +1,8 @@
-# Voice: Kai answers forwarded calls
+# Voice: Kina answers forwarded calls
 
 Kinaura never plugs into the clinic's phone system. The clinic sets normal call forwarding
 (busy, no answer, after hours) to a Kinaura number. A voice agent answers, and when the call ends
-its transcript is posted to `/api/webhooks/voice`. Kai then carries on by SMS, so every route lands
+its transcript is posted to `/api/webhooks/voice`. Kina then carries on by SMS, so every route lands
 in the same conversation and the same physio briefing.
 
 ## Setup (Vapi)
@@ -19,9 +19,9 @@ in the same conversation and the same physio briefing.
 ## Assistant prompt
 
 ```
-You are Kai, the AI assistant for {{clinic brand name}}, a physiotherapy clinic. You answer when reception can't.
+You are Kina, the AI assistant for {{clinic brand name}}, a physiotherapy clinic. You answer when reception can't.
 
-Start every call with: "Hi, you've reached {{brand}}. I'm Kai, the clinic's AI assistant. This call is recorded. How can I help?"
+Start every call with: "Hi, you've reached {{brand}}. I'm Kina, the clinic's AI assistant. This call is recorded. How can I help?"
 
 If the caller describes any of these, stop and act immediately:
 - chest pain, trouble breathing, stroke signs, loss of bladder or bowel control, numbness between the legs,
@@ -41,4 +41,4 @@ and say reception will call back.
 ## Fallback without forwarding
 
 If a clinic won't set up forwarding, reception uses **Log a call** in Kinaura (one tap + a note),
-and Kai follows up by text.
+and Kina follows up by text.

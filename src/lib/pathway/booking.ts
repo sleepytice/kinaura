@@ -36,12 +36,12 @@ export async function offerSlot(clinic: Clinic, c: Case, conv: typeof schema.con
   const slot = await findOffer(clinic, c, exclude);
   if (!slot) {
     await db.update(schema.cases).set({ offeredSlot: null, updatedAt: new Date() }).where(eq(schema.cases.id, c.id));
-    await sendToPatient(clinic, conv, `We couldn't find a free review time in the next couple of weeks. Reception will text you to sort one out.`, { sender: "kai" });
+    await sendToPatient(clinic, conv, `We couldn't find a free review time in the next couple of weeks. Reception will text you to sort one out.`, { sender: "kina" });
     await db.update(schema.cases).set({ status: "needs_attention" }).where(eq(schema.cases.id, c.id));
     return null;
   }
   await db.update(schema.cases).set({ offeredSlot: slot, updatedAt: new Date() }).where(eq(schema.cases.id, c.id));
-  await sendToPatient(clinic, conv, offerText(clinic, slot), { sender: "kai", meta: { offeredSlot: slot } });
+  await sendToPatient(clinic, conv, offerText(clinic, slot), { sender: "kina", meta: { offeredSlot: slot } });
   return slot;
 }
 
@@ -55,23 +55,23 @@ export async function acceptOffer(clinic: Clinic, c: Case, conv: typeof schema.c
   const [patient] = await db.select().from(schema.patients).where(eq(schema.patients.id, c.patientId));
   if (!patient?.externalId) {
     await db.update(schema.cases).set({ status: "needs_attention", updatedAt: new Date() }).where(eq(schema.cases.id, c.id));
-    await sendToPatient(clinic, conv, `Thanks! Reception just needs to confirm your details, then they'll lock that in and text you.`, { sender: "kai" });
+    await sendToPatient(clinic, conv, `Thanks! Reception just needs to confirm your details, then they'll lock that in and text you.`, { sender: "kina" });
     return null;
   }
   const pms = await getPms(clinic.id);
   if (!(await pms.isSlotFree(slot))) {
-    await audit(clinic.id, "kai", "booking.slot_taken", { type: "case", id: c.id }, { slot });
-    await sendToPatient(clinic, conv, `Sorry, someone just took that time.`, { sender: "kai" });
+    await audit(clinic.id, "kina", "booking.slot_taken", { type: "case", id: c.id }, { slot });
+    await sendToPatient(clinic, conv, `Sorry, someone just took that time.`, { sender: "kina" });
     return offerSlot(clinic, c, conv, [`${slot.practitionerExternalId}|${slot.start}`]);
   }
-  const booking = await pms.book({ slot, patientExternalId: patient.externalId, note: `Flare-up review (booked by Kai). ${c.title ?? ""}` });
+  const booking = await pms.book({ slot, patientExternalId: patient.externalId, note: `Flare-up review (booked by Kina). ${c.title ?? ""}` });
   await db
     .update(schema.cases)
     .set({ status: "booked", bookingExternalId: booking.externalId, bookedAt: new Date(), updatedAt: new Date() })
     .where(eq(schema.cases.id, c.id));
-  await audit(clinic.id, "kai", "booking.created", { type: "case", id: c.id }, { slot, externalId: booking.externalId });
+  await audit(clinic.id, "kina", "booking.created", { type: "case", id: c.id }, { slot, externalId: booking.externalId });
   await sendToPatient(clinic, conv, `You're booked: ${formatSlot(slot.start, clinic.timezone)} with ${slot.practitionerName} at ${slot.locationName}. See you then.`, {
-    sender: "kai",
+    sender: "kina",
   });
   return slot;
 }

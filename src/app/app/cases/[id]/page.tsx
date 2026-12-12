@@ -56,7 +56,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
 
       {c.redFlags?.length ? (
         <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
-          <b>Red flag:</b> {c.redFlags.join("; ")}. Kai has told the patient to call 000 if it&apos;s an emergency and that the clinic will contact them.
+          <b>Red flag:</b> {c.redFlags.join("; ")}. Kina has told the patient to call 000 if it&apos;s an emergency and that the clinic will contact them.
           Call them, then close or reopen the case.
         </div>
       ) : null}
@@ -75,7 +75,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
                   >
                     <div className="whitespace-pre-wrap [overflow-wrap:anywhere]">{m.body}</div>
                     <div className={`mt-1 text-[11px] ${m.direction === "out" && m.sender !== "staff" ? "text-white/50" : "text-muted"}`}>
-                      {m.sender === "kai" ? "Kai" : m.sender === "staff" ? "Staff" : "Patient"} · {CHANNEL_LABEL[m.channel]} ·{" "}
+                      {m.sender === "kina" ? "Kina" : m.sender === "staff" ? "Staff" : "Patient"} · {CHANNEL_LABEL[m.channel]} ·{" "}
                       {formatDateTime(m.createdAt, clinic.timezone)}
                       {m.deliveryStatus?.startsWith("failed") && <span className="text-red-400"> · {m.deliveryStatus}</span>}
                     </div>
@@ -88,7 +88,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
 
           {f && (
             <Card className="p-4 text-sm">
-              <h2 className="mb-2 text-sm font-medium text-muted">What Kai found out</h2>
+              <h2 className="mb-2 text-sm font-medium text-muted">What Kina found out</h2>
               <dl className="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-1">
                 {(
                   [
@@ -136,7 +136,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
         <div className="space-y-4">
           {c.report && (
             <Card className="p-4">
-              <h2 className="mb-1 text-sm font-medium text-muted">Kai&apos;s briefing</h2>
+              <h2 className="mb-1 text-sm font-medium text-muted">Kina&apos;s briefing</h2>
               <Markdown text={c.report} />
             </Card>
           )}
@@ -154,7 +154,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
           ) : (
             <Card className="p-6 text-sm text-muted">
               {c.status === "intake"
-                ? "Kai is still talking with the patient. You'll get a briefing and a draft plan as soon as there's enough to go on."
+                ? "Kina is still talking with the patient. You'll get a briefing and a draft plan as soon as there's enough to go on."
                 : "No plan for this case."}
             </Card>
           )}

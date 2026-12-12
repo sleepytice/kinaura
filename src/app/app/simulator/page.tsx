@@ -42,11 +42,11 @@ export default async function Simulator({ searchParams }: { searchParams: Promis
       <AutoRefresh ms={4000} />
       <h1 className="text-2xl font-medium">Simulator</h1>
       <p className="mt-1 text-sm text-muted">
-        Be the patient. Send a text, WhatsApp, email or call transcript as if it came from their phone, and watch Kai and the physio screens react.
+        Be the patient. Send a text, WhatsApp, email or call transcript as if it came from their phone, and watch Kina and the physio screens react.
       </p>
       {live && (
         <p className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">
-          Live messaging is on: Kai&apos;s replies here will really be sent to the number or email you pick.
+          Live messaging is on: Kina&apos;s replies here will really be sent to the number or email you pick.
         </p>
       )}
 
@@ -128,7 +128,7 @@ export default async function Simulator({ searchParams }: { searchParams: Promis
               })}
             </div>
             {channel === "voice" && (
-              <p className="mt-2 text-xs text-muted">In production a forwarded call is answered by the voice agent, and its transcript arrives here. Kai follows up by text.</p>
+              <p className="mt-2 text-xs text-muted">In production a forwarded call is answered by the voice agent, and its transcript arrives here. Kina follows up by text.</p>
             )}
           </Card>
           {openCase && (
@@ -145,7 +145,7 @@ export default async function Simulator({ searchParams }: { searchParams: Promis
                   <Button variant="ghost" className="w-full">
                     Someone else books the offered slot
                   </Button>
-                  <p className="mt-1 text-xs text-muted">Then reply YES to see Kai re-check Nookal and offer the next time.</p>
+                  <p className="mt-1 text-xs text-muted">Then reply YES to see Kina re-check Nookal and offer the next time.</p>
                 </form>
               )}
             </Card>
@@ -160,7 +160,7 @@ export default async function Simulator({ searchParams }: { searchParams: Promis
             <p className="mt-1 text-xs text-muted">Normally sent {clinic.checkInDays} days after the plan, between 9am and 7pm.</p>
           </Card>
           <Card className="p-4 text-xs text-muted">
-            Try: &quot;Hi, my right knee is playing up again after a long run on the weekend&quot;. Kai mode: <b>{config.kaiMode === "live" ? "Claude" : "scripted mock"}</b>.
+            Try: &quot;Hi, my right knee is playing up again after a long run on the weekend&quot;. Kina mode: <b>{config.kinaMode === "live" ? "Claude" : "scripted mock"}</b>.
           </Card>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import React from "react";
 
-/** Tiny, safe markdown subset for Kai's briefings: paragraphs, "- " lists, **bold**, _italic_. */
+/** Tiny, safe markdown subset for Kina's briefings: paragraphs, "- " lists, **bold**, _italic_. */
 function inline(s: string, key: string): React.ReactNode[] {
   const parts = s.split(/(\*\*[^*]+\*\*|_[^_]+_)/g);
   return parts.map((p, i) =>
@@ -30,5 +30,5 @@ export function Markdown({ text }: { text: string }) {
     }
   });
   flush();
-  return <div className="prose-kai text-sm leading-relaxed">{blocks}</div>;
+  return <div className="prose-kina text-sm leading-relaxed">{blocks}</div>;
 }

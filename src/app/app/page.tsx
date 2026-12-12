@@ -9,8 +9,8 @@ import { AutoRefresh } from "./auto-refresh";
 
 const GROUPS = [
   { title: "Needs you now", statuses: ["escalated", "needs_attention"] as const, empty: "Nothing urgent." },
-  { title: "Ready to approve", statuses: ["awaiting_review"] as const, empty: "No plans waiting. Kai will brief you when one's ready." },
-  { title: "Kai is talking to", statuses: ["intake"] as const, empty: "No conversations in progress." },
+  { title: "Ready to approve", statuses: ["awaiting_review"] as const, empty: "No plans waiting. Kina will brief you when one's ready." },
+  { title: "Kina is talking to", statuses: ["intake"] as const, empty: "No conversations in progress." },
   { title: "Plans out", statuses: ["plan_sent", "booked", "monitoring"] as const, empty: "No active plans." },
 ];
 
@@ -29,7 +29,7 @@ export default async function Briefings() {
     <div className="mx-auto max-w-5xl">
       <AutoRefresh ms={8000} />
       <h1 className="text-2xl font-medium">Good {greeting(clinic.timezone)}, {user.name.split(" ")[0]}</h1>
-      <p className="mt-1 text-sm text-muted">Kai handles the back-and-forth. You only see what needs a physio.</p>
+      <p className="mt-1 text-sm text-muted">Kina handles the back-and-forth. You only see what needs a physio.</p>
       <div className="mt-8 space-y-8">
         {GROUPS.map((g) => {
           const items = rows.filter((r) => (g.statuses as readonly string[]).includes(r.c.status));

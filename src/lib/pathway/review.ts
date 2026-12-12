@@ -2,12 +2,12 @@ import crypto from "node:crypto";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getPms } from "@/lib/adapters/pms";
-import { getKai } from "@/lib/kai";
+import { getKina } from "@/lib/kina";
 import { config } from "@/lib/config";
 import { audit } from "@/lib/audit";
 import type { PlanContent } from "@/lib/types";
 import { addDays } from "@/lib/time";
-import { kaiContext } from "./context";
+import { kinaContext } from "./context";
 import { sendToPatient } from "./outbound";
 import { offerSlot } from "./booking";
 
@@ -28,19 +28,19 @@ async function loadCase(clinicId: string, caseId: string) {
   return row;
 }
 
-/** Physio asks Kai to change the draft ("swap the squats for wall sits"). Creates a new draft version. */
-export async function askKaiToRevise(clinicId: string, caseId: string, staffUserId: string, instruction: string) {
+/** Physio asks Kina to change the draft ("swap the squats for wall sits"). Creates a new draft version. */
+export async function askKinaToRevise(clinicId: string, caseId: string, staffUserId: string, instruction: string) {
   const { c, clinic, patient } = await loadCase(clinicId, caseId);
   const plan = await latestPlan(caseId);
   if (!plan) throw new Error("No plan to revise");
   if (plan.approvedAt) throw new Error("Plan already approved");
   const chat = await db.select().from(schema.reviewMessages).where(eq(schema.reviewMessages.caseId, caseId)).orderBy(asc(schema.reviewMessages.createdAt));
   await db.insert(schema.reviewMessages).values({ caseId, role: "physio", staffUserId, body: instruction });
-  const ctx = await kaiContext(clinic, patient);
-  const rev = await getKai().revisePlan(ctx, plan.content, c.report ?? "", instruction, chat);
+  const ctx = await kinaContext(clinic, patient);
+  const rev = await getKina().revisePlan(ctx, plan.content, c.report ?? "", instruction, chat);
   await db.insert(schema.plans).values({ caseId, version: plan.version + 1, content: rev.plan });
-  await db.insert(schema.reviewMessages).values({ caseId, role: "kai", body: rev.reply });
-  await audit(clinicId, staffUserId, "plan.revised_by_kai", { type: "case", id: caseId }, { instruction });
+  await db.insert(schema.reviewMessages).values({ caseId, role: "kina", body: rev.reply });
+  await audit(clinicId, staffUserId, "plan.revised_by_kina", { type: "case", id: caseId }, { instruction });
   return rev;
 }
 
@@ -90,7 +90,7 @@ export async function approveAndSend(clinicId: string, caseId: string, staffUser
   const first = patient.firstName ? `Hi ${patient.firstName}, ` : "Hi, ";
   const physioFirst = staff?.name.split(" ")[0] ?? "your physio";
   await sendToPatient(clinic, conv, `${first}${physioFirst} has checked your details and put together a plan for the next few days: ${config.appUrl}/p/${token}`, {
-    sender: "kai",
+    sender: "kina",
     subject: `Your plan from ${clinic.brandName}`,
   });
 

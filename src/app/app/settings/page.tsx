@@ -11,7 +11,7 @@ export default async function SettingsPage() {
   const { user, clinic } = await requireStaff();
   const pms = await getPms(clinic.id).catch((e) => ({ name: `Nookal (error: ${e.message})` }));
   const integrations = [
-    ["Kai (AI)", config.kaiMode === "live" ? `Claude · ${config.kaiModel}` : "Scripted mock (set ANTHROPIC_API_KEY)"],
+    ["Kina (AI)", config.kinaMode === "live" ? `Claude · ${config.kinaModel}` : "Scripted mock (set ANTHROPIC_API_KEY)"],
     ["Practice system", pms.name],
     ["SMS / WhatsApp", safeName(() => getMessaging().name)],
     ["Email", safeName(() => getEmail().name)],

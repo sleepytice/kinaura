@@ -15,9 +15,9 @@ import type { PlanContent, IntakeFacts, SlotRef } from "@/lib/types";
 export const staffRole = pgEnum("staff_role", ["admin", "physio", "reception"]);
 export const channel = pgEnum("channel", ["sms", "whatsapp", "email", "voice", "note"]);
 export const direction = pgEnum("direction", ["in", "out"]);
-export const sender = pgEnum("sender", ["patient", "kai", "staff", "system"]);
+export const sender = pgEnum("sender", ["patient", "kina", "staff", "system"]);
 export const caseStatus = pgEnum("case_status", [
-  "intake", // Kai is gathering what's missing
+  "intake", // Kina is gathering what's missing
   "awaiting_review", // briefing + draft plan waiting for a physio
   "escalated", // red flag: a person must call the patient
   "plan_sent", // approved plan sent, booking offered
@@ -146,7 +146,7 @@ export const cases = pgTable(
     title: text("title"),
     intake: jsonb("intake").$type<IntakeFacts>(),
     redFlags: jsonb("red_flags").$type<string[]>(),
-    report: text("report"), // Kai's briefing for the physio
+    report: text("report"), // Kina's briefing for the physio
     reviewWithinDays: integer("review_within_days"),
     assignedPractitionerId: uuid("assigned_practitioner_id").references(() => practitioners.id),
     offeredSlot: jsonb("offered_slot").$type<SlotRef>(),
@@ -170,11 +170,11 @@ export const plans = pgTable("plans", {
   createdAt: createdAt(),
 });
 
-/** The physio's review chat with Kai on a case. */
+/** The physio's review chat with Kina on a case. */
 export const reviewMessages = pgTable("review_messages", {
   id: id(),
   caseId: uuid("case_id").notNull().references(() => cases.id),
-  role: text("role").$type<"physio" | "kai">().notNull(),
+  role: text("role").$type<"physio" | "kina">().notNull(),
   staffUserId: uuid("staff_user_id").references(() => staffUsers.id),
   body: text("body").notNull(),
   createdAt: createdAt(),
@@ -192,7 +192,7 @@ export const checkIns = pgTable("check_ins", {
 export const auditLog = pgTable("audit_log", {
   id: id(),
   clinicId: uuid("clinic_id").notNull().references(() => clinics.id),
-  actor: text("actor").notNull(), // "kai", "system", or a staff user id
+  actor: text("actor").notNull(), // "kina", "system", or a staff user id
   action: text("action").notNull(),
   entity: text("entity"),
   entityId: text("entity_id"),

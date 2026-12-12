@@ -19,11 +19,11 @@ export const config = {
   get emailMode() {
     return mode("EMAIL_MODE");
   },
-  get kaiMode(): Mode {
+  get kinaMode(): Mode {
     return process.env.ANTHROPIC_API_KEY ? "live" : "mock";
   },
-  get kaiModel() {
-    return process.env.KAI_MODEL || "claude-opus-5-5";
+  get kinaModel() {
+    return process.env.KINA_MODEL || process.env.KAI_MODEL || "claude-opus-5-5";
   },
   get sessionSecret() {
     const s = process.env.SESSION_SECRET;

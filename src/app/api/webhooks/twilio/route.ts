@@ -7,7 +7,7 @@ import { clinicByNumber } from "@/lib/webhooks";
 
 const TWIML_OK = new Response("<Response/>", { headers: { "content-type": "text/xml" } });
 
-/** Inbound SMS and WhatsApp from Twilio. Reply fast; Kai works after the response. */
+/** Inbound SMS and WhatsApp from Twilio. Reply fast; Kina works after the response. */
 export async function POST(req: Request) {
   const form = await req.formData();
   const params: Record<string, string> = {};

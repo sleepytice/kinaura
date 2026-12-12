@@ -1,9 +1,9 @@
 import type { IntakeFacts, PlanContent } from "@/lib/types";
-import { EMPTY_FACTS, type KaiContext, type KaiEngine, type TranscriptLine, type IntakeTurn, type PlanDraft } from "./engine";
+import { EMPTY_FACTS, type KinaContext, type KinaEngine, type TranscriptLine, type IntakeTurn, type PlanDraft } from "./engine";
 
 /**
- * Scripted Kai for demos and tests when no ANTHROPIC_API_KEY is set.
- * It follows the same contract as ClaudeKai so the whole pathway runs end to end.
+ * Scripted Kina for demos and tests when no ANTHROPIC_API_KEY is set.
+ * It follows the same contract as ClaudeKina so the whole pathway runs end to end.
  */
 const AREAS = [
   "lower back", "back", "neck", "shoulder", "knee", "hip", "ankle", "foot", "elbow", "wrist", "hamstring", "calf", "achilles",
@@ -47,20 +47,20 @@ function extract(text: string, f: IntakeFacts, askedSafety: boolean): IntakeFact
   return out;
 }
 
-export class MockKai implements KaiEngine {
+export class MockKina implements KinaEngine {
   readonly mode = "mock" as const;
 
-  async intakeTurn(ctx: KaiContext, transcript: TranscriptLine[], known: IntakeFacts | null): Promise<IntakeTurn> {
-    const kaiTurns = transcript.filter((l) => l.from === "kai");
-    const lastKai = kaiTurns.at(-1)?.text ?? "";
-    const askedSafety = lastKai.includes("numbness, pins and needles");
+  async intakeTurn(ctx: KinaContext, transcript: TranscriptLine[], known: IntakeFacts | null): Promise<IntakeTurn> {
+    const kinaTurns = transcript.filter((l) => l.from === "kina");
+    const lastKina = kinaTurns.at(-1)?.text ?? "";
+    const askedSafety = lastKina.includes("numbness, pins and needles");
     const facts = extract(lastPatientText(transcript), known ?? EMPTY_FACTS, askedSafety);
     const name = ctx.patientFirstName ? ` ${ctx.patientFirstName}` : "";
-    const intro = kaiTurns.length === 0 ? `Hi${name}, it's Kai, ${ctx.brandName}'s AI assistant. A physio checks everything before you get a plan. ` : "";
+    const intro = kinaTurns.length === 0 ? `Hi${name}, it's Kina, ${ctx.brandName}'s AI assistant. A physio checks everything before you get a plan. ` : "";
     const title = facts.bodyArea ? `${facts.bodyArea[0].toUpperCase()}${facts.bodyArea.slice(1)} flare-up` : "New flare-up";
     const base = { facts, urgency: "routine" as const, redFlagConcern: null, title };
 
-    if (!ctx.knownPatient && kaiTurns.length === 0)
+    if (!ctx.knownPatient && kinaTurns.length === 0)
       return { ...base, intakeComplete: false, reply: `${intro}So we can find your file, what's your full name and date of birth? And what's playing up?` };
     if (!facts.bodyArea) return { ...base, intakeComplete: false, reply: `${intro}Sorry to hear it. What's playing up, and where exactly is the pain?` };
     if (!facts.onset || facts.painScore == null)
@@ -85,7 +85,7 @@ export class MockKai implements KaiEngine {
     };
   }
 
-  async draftPlan(ctx: KaiContext, _t: TranscriptLine[], f: IntakeFacts): Promise<PlanDraft> {
+  async draftPlan(ctx: KinaContext, _t: TranscriptLine[], f: IntakeFacts): Promise<PlanDraft> {
     const area = f.bodyArea ?? "the affected area";
     const lastNote = ctx.history?.treatmentNotes[0];
     const plan: PlanContent = {
@@ -112,13 +112,13 @@ export class MockKai implements KaiEngine {
       `- Pain: ${f.painScore ?? "?"}/10. Limits: ${f.functionalImpact ?? "not stated"}.`,
       `- Safety screen: ${f.safetyScreenAnswer ?? "not answered"}.`,
       lastNote ? `- Last note (${lastNote.date.slice(0, 10)}, ${lastNote.practitionerName}): ${lastNote.text.slice(0, 160)}` : "- No previous notes found.",
-      `- Kai's read: likely a load-related flare of a known issue; no red flags reported. Suggest review within ${f.painScore && f.painScore >= 7 ? 3 : 7} days.`,
-      `\n_Drafted by Kai (mock mode). Check exercises match what they were last given._`,
+      `- Kina's read: likely a load-related flare of a known issue; no red flags reported. Suggest review within ${f.painScore && f.painScore >= 7 ? 3 : 7} days.`,
+      `\n_Drafted by Kina (mock mode). Check exercises match what they were last given._`,
     ].join("\n");
     return { report, plan, reviewWithinDays: f.painScore && f.painScore >= 7 ? 3 : 7 };
   }
 
-  async revisePlan(_ctx: KaiContext, plan: PlanContent, _r: string, instruction: string) {
+  async revisePlan(_ctx: KinaContext, plan: PlanContent, _r: string, instruction: string) {
     const next = structuredClone(plan);
     const s = instruction.toLowerCase();
     const remove = s.match(/(?:remove|drop|delete) (?:the )?(.+?)(?: exercise)?$/);
@@ -132,10 +132,10 @@ export class MockKai implements KaiEngine {
       return { plan: next, reply: `Added "${add[1]}" to the exercises.` };
     }
     next.doNow.push(instruction);
-    return { plan: next, reply: `Added that to "Do now". (Mock Kai only handles simple edits; connect Claude for full rewrites.)` };
+    return { plan: next, reply: `Added that to "Do now". (Mock Kina only handles simple edits; connect Claude for full rewrites.)` };
   }
 
-  async checkIn(_ctx: KaiContext, _p: string, reply: string) {
+  async checkIn(_ctx: KinaContext, _p: string, reply: string) {
     const s = reply.toLowerCase();
     const response = /worse|bad|not good|more pain|terrible/.test(s)
       ? "worse"

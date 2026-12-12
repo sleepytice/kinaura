@@ -1,6 +1,6 @@
 /**
- * Deterministic red-flag screen. Runs on every inbound patient message BEFORE Kai (the LLM)
- * sees it, so an obvious emergency never depends on a model call. Kai adds its own judgement
+ * Deterministic red-flag screen. Runs on every inbound patient message BEFORE Kina (the LLM)
+ * sees it, so an obvious emergency never depends on a model call. Kina adds its own judgement
  * on top (redFlagConcern), but this list is the floor.
  *
  * Clinical owner: the clinic's lead physio should review this list before go-live.
@@ -77,7 +77,7 @@ export function screenRedFlags(text: string): RedFlagResult {
 }
 
 export const EMERGENCY_REPLY = (brand: string) =>
-  `This is Kai, the AI assistant at ${brand}. What you've described needs urgent medical attention. ` +
+  `This is Kina, the AI assistant at ${brand}. What you've described needs urgent medical attention. ` +
   `Please call 000 now or go to your nearest emergency department. ` +
   `I've also alerted the ${brand} team, and someone will contact you.`;
 

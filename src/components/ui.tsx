@@ -5,7 +5,7 @@ export function Card({ children, className = "" }: { children: React.ReactNode; 
 }
 
 const STATUS: Record<string, [string, string]> = {
-  intake: ["Kai is talking", "bg-sky-50 text-sky-800"],
+  intake: ["Kina is talking", "bg-sky-50 text-sky-800"],
   awaiting_review: ["Ready to approve", "bg-amber-50 text-amber-900"],
   escalated: ["Call patient", "bg-red-50 text-red-800"],
   plan_sent: ["Plan sent", "bg-emerald-50 text-emerald-800"],

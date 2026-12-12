@@ -15,7 +15,7 @@ export async function sendToPatient(
   clinic: Clinic,
   conv: Conversation,
   body: string,
-  opts: { sender: "kai" | "staff" | "system"; staffUserId?: string; channel?: Channel; subject?: string; meta?: Record<string, unknown> },
+  opts: { sender: "kina" | "staff" | "system"; staffUserId?: string; channel?: Channel; subject?: string; meta?: Record<string, unknown> },
 ) {
   let ch: Channel = opts.channel ?? conv.preferredChannel;
   if (ch === "voice" || ch === "note") ch = conv.contactPhone ? "sms" : "email";

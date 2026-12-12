@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { requireStaff } from "@/lib/auth";
-import { approveAndSend, askKaiToRevise, savePlanEdit, setCaseStatus, staffReply } from "@/lib/pathway/review";
+import { approveAndSend, askKinaToRevise, savePlanEdit, setCaseStatus, staffReply } from "@/lib/pathway/review";
 import { handleInbound } from "@/lib/pathway/inbound";
 import { mergeProvisional, syncPatients } from "@/lib/pathway/patients";
 import { sendDueCheckIns } from "@/lib/pathway/checkins";
@@ -13,15 +13,15 @@ import { normalizeEmail, normalizePhone } from "@/lib/phone";
 import { PlanContentSchema, type Channel } from "@/lib/types";
 import { audit } from "@/lib/audit";
 
-export async function reviseWithKai(caseId: string, instruction: string) {
+export async function reviseWithKina(caseId: string, instruction: string) {
   const { user, clinic } = await requireStaff();
-  if (!instruction.trim()) return { error: "Tell Kai what to change." };
+  if (!instruction.trim()) return { error: "Tell Kina what to change." };
   try {
-    const r = await askKaiToRevise(clinic.id, caseId, user.id, instruction.trim());
+    const r = await askKinaToRevise(clinic.id, caseId, user.id, instruction.trim());
     revalidatePath(`/app/cases/${caseId}`);
     return { reply: r.reply };
   } catch (e) {
-    return { error: e instanceof Error ? e.message : "Kai couldn't do that" };
+    return { error: e instanceof Error ? e.message : "Kina couldn't do that" };
   }
 }
 
@@ -85,7 +85,7 @@ export async function matchPatient(provisionalId: string, form: FormData) {
   revalidatePath("/app/patients");
 }
 
-/** Reception: one tap to log a call; Kai follows up by text. */
+/** Reception: one tap to log a call; Kina follows up by text. */
 export async function logCall(_prev: { ok?: string; error?: string } | null, form: FormData) {
   const { user, clinic } = await requireStaff();
   const phone = normalizePhone(String(form.get("phone") ?? ""));
@@ -136,7 +136,7 @@ function withinSendingHours(d: Date, tz: string) {
   return hour >= 9 && hour < 19 ? d : new Date(d.getTime() + ((12 - hour + 24) % 24) * 3600000);
 }
 
-/** Demo: someone else books the slot Kai just offered (Nookal can't hold slots). */
+/** Demo: someone else books the slot Kina just offered (Nookal can't hold slots). */
 export async function takeOfferedSlot(caseId: string) {
   const { clinic } = await requireStaff();
   const [c] = await db.select().from(schema.cases).where(and(eq(schema.cases.id, caseId), eq(schema.cases.clinicId, clinic.id)));

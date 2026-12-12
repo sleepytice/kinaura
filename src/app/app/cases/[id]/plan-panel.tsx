@@ -1,7 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import type { PlanContent } from "@/lib/types";
-import { approvePlan, reviseWithKai, savePlan } from "../../actions";
+import { approvePlan, reviseWithKina, savePlan } from "../../actions";
 import { Button, Card, inputCls } from "@/components/ui";
 import { Bloom } from "@/components/bloom";
 
@@ -26,7 +26,7 @@ export function PlanPanel(props: {
     <Card className="overflow-hidden">
       <div className="flex items-center justify-between border-b border-line px-4 py-3">
         <div>
-          <h2 className="text-sm font-medium">Draft plan for the patient</h2>
+          <h2 className="text-sm font-medium">{props.approved ? "Plan sent to the patient" : "Draft plan for the patient"}</h2>
           <p className="text-xs text-muted">
             Version {props.version}
             {props.approved ? ` · approved ${props.approvedAt}` : " · nothing is sent until you approve"}
@@ -58,12 +58,12 @@ export function PlanPanel(props: {
       {!props.approved && (
         <div className="border-t border-line bg-paper/60 p-4">
           <div className="mb-2 flex items-center gap-2 text-sm font-medium">
-            <Bloom size={18} /> Review with Kai
+            <Bloom size={18} /> Review with Kina
           </div>
           <div className="space-y-2">
             {props.chat.map((m) => (
-              <div key={m.id} className={`text-sm ${m.role === "kai" ? "text-ink" : "text-muted"}`}>
-                <b>{m.role === "kai" ? "Kai" : "You"}:</b> {m.body}
+              <div key={m.id} className={`text-sm ${m.role === "kina" ? "text-ink" : "text-muted"}`}>
+                <b>{m.role === "kina" ? "Kina" : "You"}:</b> {m.body}
               </div>
             ))}
           </div>
@@ -73,7 +73,7 @@ export function PlanPanel(props: {
               e.preventDefault();
               setError(null);
               start(async () => {
-                const r = await reviseWithKai(props.caseId, instruction);
+                const r = await reviseWithKina(props.caseId, instruction);
                 if (r.error) setError(r.error);
                 else setInstruction("");
               });
@@ -86,7 +86,7 @@ export function PlanPanel(props: {
               className={inputCls}
             />
             <Button variant="ghost" disabled={pending || !instruction.trim()}>
-              {pending ? "Kai's on it…" : "Ask Kai"}
+              {pending ? "Kina's on it…" : "Ask Kina"}
             </Button>
           </form>
           {error && <p className="mt-2 text-sm text-red-700">{error}</p>}

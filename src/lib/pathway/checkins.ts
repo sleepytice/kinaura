@@ -24,12 +24,12 @@ export async function sendDueCheckIns(now = new Date()) {
     if (hour < 9 || hour >= 19) continue; // don't text people at night
     const area = row.c.intake?.bodyArea ?? "it";
     const hi = row.patient.firstName ? `Hi ${row.patient.firstName}` : "Hi";
-    await sendToPatient(row.clinic, row.conv, `${hi}, it's Kai from ${row.clinic.brandName}. How's your ${area} going since your plan: better, about the same, or worse?`, {
-      sender: "kai",
+    await sendToPatient(row.clinic, row.conv, `${hi}, it's Kina from ${row.clinic.brandName}. How's your ${area} going since your plan: better, about the same, or worse?`, {
+      sender: "kina",
     });
     await db.update(schema.checkIns).set({ sentAt: now }).where(eq(schema.checkIns.id, row.ci.id));
     if (row.c.status === "plan_sent") await db.update(schema.cases).set({ status: "monitoring" }).where(eq(schema.cases.id, row.c.id));
-    await audit(row.clinic.id, "kai", "checkin.sent", { type: "case", id: row.c.id });
+    await audit(row.clinic.id, "kina", "checkin.sent", { type: "case", id: row.c.id });
     sent++;
   }
   return { sent };
