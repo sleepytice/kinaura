@@ -81,7 +81,7 @@ export class MockKina implements KinaEngine {
       ...base,
       urgency: facts.painScore >= 8 ? "soon" : "routine",
       intakeComplete: true,
-      reply: `Thanks${name}, that's everything I need. A physio will look over this and send you a plan today. In the meantime, ease off whatever aggravates it and keep gently moving within comfort.`,
+      reply: `Thanks${name}, that's everything I need. A physio will look over this and send you a plan ${ctx.teamNext}. In the meantime, ease off whatever aggravates it and keep gently moving within comfort.`,
     };
   }
 
@@ -135,7 +135,7 @@ export class MockKina implements KinaEngine {
     return { plan: next, reply: `Added that to "Do now". (Mock Kina only handles simple edits; connect Claude for full rewrites.)` };
   }
 
-  async checkIn(_ctx: KinaContext, _p: string, reply: string) {
+  async checkIn(ctx: KinaContext, _p: string, reply: string) {
     const s = reply.toLowerCase();
     const response = /worse|bad|not good|more pain|terrible/.test(s)
       ? "worse"
@@ -146,8 +146,8 @@ export class MockKina implements KinaEngine {
           : "unclear";
     const text = {
       better: "Great to hear. Keep going with your plan and we'll see you at your review.",
-      same: "Thanks for letting us know. I've asked your physio to take a look and they'll be in touch.",
-      worse: "Sorry it's not settling. I've flagged this with your physio and they'll contact you today. If it gets much worse, call 000.",
+      same: `Thanks for letting us know. I've asked your physio to take a look and they'll be in touch ${ctx.teamNext}.`,
+      worse: `Sorry it's not settling. I've flagged this with your physio and they'll contact you ${ctx.teamNext}. If it gets much worse, call 000.`,
       unclear: "Thanks! Would you say it's better, about the same, or worse than when you first got in touch?",
     }[response];
     return { response, reply: text } as const;

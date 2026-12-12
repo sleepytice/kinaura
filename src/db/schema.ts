@@ -11,6 +11,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import type { PlanContent, IntakeFacts, SlotRef } from "@/lib/types";
+import { DEFAULT_HOURS, type OpeningHours } from "../lib/hours";
 
 export const staffRole = pgEnum("staff_role", ["admin", "physio", "reception"]);
 export const channel = pgEnum("channel", ["sms", "whatsapp", "email", "voice", "note"]);
@@ -41,6 +42,7 @@ export const clinics = pgTable("clinics", {
   brandAccent: text("brand_accent").notNull().default("#4aa49b"),
   logoUrl: text("logo_url"),
   timezone: text("timezone").notNull().default("Australia/Sydney"),
+  openingHours: jsonb("opening_hours").$type<OpeningHours>().notNull().default(DEFAULT_HOURS),
   smsNumber: text("sms_number"), // E.164 number patients text / calls forward to
   whatsappNumber: text("whatsapp_number"),
   inboundEmail: text("inbound_email"), // forwarding address for the reception inbox

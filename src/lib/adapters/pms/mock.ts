@@ -2,11 +2,13 @@ import { and, eq, gte, lt } from "drizzle-orm";
 import { db, schema } from "@/db";
 import type { SlotRef } from "@/lib/types";
 import { zonedParts, zonedTime, addDays } from "@/lib/time";
+import { DEFAULT_HOURS, type OpeningHours, type Weekday } from "@/lib/hours";
 import type { FindSlotsQuery, PmsAdapter, PmsHistory, PmsPatient } from "./types";
 
 export interface PmsClinicContext {
   clinicId: string;
   timezone: string;
+  openingHours?: OpeningHours;
   practitioners: { externalId: string; name: string; locationExternalId: string; locationName: string }[];
 }
 
@@ -20,8 +22,6 @@ function hash01(s: string): number {
   return ((h >>> 0) % 10000) / 10000;
 }
 
-const OPEN_HOUR = 8;
-const CLOSE_HOUR = 18;
 const SLOT_MINS = 30;
 const BUSY_RATIO = 0.93; // a busy clinic: ~7% of slots are free (cancellations)
 
@@ -117,9 +117,11 @@ export class MockPmsAdapter implements PmsAdapter {
     const out: SlotRef[] = [];
     for (let day = 0; day < 31 && out.length < (q.limit ?? 5); day++) {
       const p = zonedParts(addDays(q.from, day), this.ctx.timezone);
-      if (p.weekday === "Sun") continue;
-      const close = p.weekday === "Sat" ? 13 : CLOSE_HOUR;
-      for (let mins = OPEN_HOUR * 60; mins < close * 60; mins += SLOT_MINS) {
+      const hours = (this.ctx.openingHours ?? DEFAULT_HOURS)[p.weekday as Weekday];
+      if (!hours) continue; // closed
+      const [oh, om] = hours.open.split(":").map(Number);
+      const [ch, cm] = hours.close.split(":").map(Number);
+      for (let mins = oh * 60 + om; mins + SLOT_MINS <= ch * 60 + cm; mins += SLOT_MINS) {
         const start = zonedTime(p.y, p.m, p.d, Math.floor(mins / 60), mins % 60, this.ctx.timezone);
         if (start < earliest || start >= q.to) continue;
         for (const prac of pracs) {

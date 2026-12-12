@@ -76,11 +76,17 @@ export function screenRedFlags(text: string): RedFlagResult {
   return { flags, emergency };
 }
 
-export const EMERGENCY_REPLY = (brand: string) =>
+/** `teamNext` is when the clinic can next act, e.g. "today" or "tomorrow (Monday) from 8 am". */
+export const EMERGENCY_REPLY = (brand: string, teamNext = "today") =>
   `This is Kina, the AI assistant at ${brand}. What you've described needs urgent medical attention. ` +
   `Please call 000 now or go to your nearest emergency department. ` +
-  `I've also alerted the ${brand} team, and someone will contact you.`;
+  (teamNext === "today"
+    ? `I've also alerted the ${brand} team, and someone will contact you.`
+    : `Please don't wait for the clinic. I've also let the ${brand} team know, and they'll follow up ${teamNext}.`);
 
-export const URGENT_REPLY = (brand: string) =>
-  `Thanks for letting us know. I've flagged this with the ${brand} team and a physio will call you as soon as possible today. ` +
+export const URGENT_REPLY = (brand: string, teamNext = "today") =>
+  (teamNext === "today"
+    ? `Thanks for letting us know. I've flagged this with the ${brand} team and a physio will call you as soon as possible today. `
+    : `Thanks for letting us know. The clinic is closed right now, so I've flagged this for the ${brand} team and a physio will call you ${teamNext}. ` +
+      `If you can't wait until then, see a GP or after-hours doctor. `) +
   `If things get worse quickly, or you're worried, call 000 or go to your nearest emergency department.`;

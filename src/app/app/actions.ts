@@ -12,6 +12,7 @@ import { getPms, MockPmsAdapter } from "@/lib/adapters/pms";
 import { normalizeEmail, normalizePhone } from "@/lib/phone";
 import { PlanContentSchema, type Channel } from "@/lib/types";
 import { audit } from "@/lib/audit";
+import { DEFAULT_HOURS, WEEKDAYS, parseDayHours } from "@/lib/hours";
 
 export async function reviseWithKina(caseId: string, instruction: string) {
   const { user, clinic } = await requireStaff();
@@ -149,6 +150,11 @@ export async function updateClinic(form: FormData) {
   const { user, clinic } = await requireStaff();
   if (user.role !== "admin") return;
   const s = (k: string) => String(form.get(k) ?? "").trim();
+  const openingHours = { ...(clinic.openingHours ?? DEFAULT_HOURS) };
+  for (const d of WEEKDAYS) {
+    const parsed = parseDayHours(s(`hours_${d}`));
+    if (parsed !== undefined) openingHours[d] = parsed; // unreadable input keeps the old value
+  }
   await db
     .update(schema.clinics)
     .set({
@@ -159,6 +165,7 @@ export async function updateClinic(form: FormData) {
       smsNumber: normalizePhone(s("smsNumber")),
       replyFromEmail: s("replyFromEmail") || null,
       checkInDays: Math.max(1, Math.min(14, Number(s("checkInDays")) || 3)),
+      openingHours,
     })
     .where(eq(schema.clinics.id, clinic.id));
   await audit(clinic.id, user.id, "clinic.updated");

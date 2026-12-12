@@ -4,8 +4,10 @@ import { getKina, screenRedFlags, EMERGENCY_REPLY, URGENT_REPLY, EMPTY_FACTS } f
 import { KinaRefusalError } from "@/lib/kina/claude";
 import { audit } from "@/lib/audit";
 import type { Channel } from "@/lib/types";
+
+type Clinic = typeof schema.clinics.$inferSelect;
 import { resolveConversation, resolvePatient } from "./patients";
-import { kinaContext, transcript } from "./context";
+import { hoursContext, kinaContext, transcript } from "./context";
 import { sendToPatient } from "./outbound";
 import { acceptOffer, offerSlot } from "./booking";
 import { latestPlan } from "./review";
@@ -72,7 +74,7 @@ export async function handleInbound(msg: InboundMessage) {
       .set({ status: "escalated", urgency: rf.emergency ? "emergency" : "urgent", redFlags: rf.flags, updatedAt: new Date() })
       .where(eq(schema.cases.id, c.id));
     await audit(clinic.id, "kina", "case.escalated", { type: "case", id: c.id }, { flags: rf.flags });
-    await sendToPatient(clinic, conv, rf.emergency ? EMERGENCY_REPLY(clinic.brandName) : URGENT_REPLY(clinic.brandName), { sender: "kina" });
+    await sendToPatient(clinic, conv, rf.emergency ? EMERGENCY_REPLY(clinic.brandName, teamNextFor(clinic)) : URGENT_REPLY(clinic.brandName, teamNextFor(clinic)), { sender: "kina" });
     return { caseId: c.id, action: "escalated" as const };
   }
 
@@ -80,7 +82,7 @@ export async function handleInbound(msg: InboundMessage) {
   if (open) {
     switch (open.status) {
       case "escalated":
-        await sendToPatient(clinic, conv, `Thanks, the ${clinic.brandName} team has your message and will be in touch.`, { sender: "kina" });
+        await sendToPatient(clinic, conv, `Thanks, the ${clinic.brandName} team has your message and will be in touch ${teamNextFor(clinic)}.`, { sender: "kina" });
         return { caseId: open.id, action: "noted" as const };
       case "awaiting_review":
         await sendToPatient(clinic, conv, `Thanks, I've added that for your physio.`, { sender: "kina" });
@@ -153,7 +155,7 @@ async function runIntake(
     // Kina unavailable or declined: a person picks it up. The patient is never left hanging.
     await db.update(schema.cases).set({ status: "needs_attention", updatedAt: new Date() }).where(eq(schema.cases.id, c.id));
     await audit(clinic.id, "kina", e instanceof KinaRefusalError ? "kina.refused" : "kina.error", { type: "case", id: c.id }, { error: String(e) });
-    await sendToPatient(clinic, conv, `Thanks for your message. A member of the ${clinic.brandName} team will get back to you shortly.`, { sender: "kina" });
+    await sendToPatient(clinic, conv, (teamNextFor(clinic) === "today" ? `Thanks for your message. A member of the ${clinic.brandName} team will get back to you shortly.` : `Thanks for your message. A member of the ${clinic.brandName} team will get back to you ${teamNextFor(clinic)}.`), { sender: "kina" });
     return { caseId: c.id, action: "handed_to_staff" as const };
   }
 
@@ -163,7 +165,7 @@ async function runIntake(
       .set({ status: "escalated", urgency: turn.urgency, redFlags: [turn.redFlagConcern], intake: turn.facts, title: turn.title, updatedAt: new Date() })
       .where(eq(schema.cases.id, c.id));
     await audit(clinic.id, "kina", "case.escalated", { type: "case", id: c.id }, { concern: turn.redFlagConcern });
-    await sendToPatient(clinic, conv, turn.urgency === "emergency" ? EMERGENCY_REPLY(clinic.brandName) : URGENT_REPLY(clinic.brandName), { sender: "kina" });
+    await sendToPatient(clinic, conv, turn.urgency === "emergency" ? EMERGENCY_REPLY(clinic.brandName, ctx.teamNext) : URGENT_REPLY(clinic.brandName, ctx.teamNext), { sender: "kina" });
     return { caseId: c.id, action: "escalated" as const };
   }
 
@@ -196,4 +198,8 @@ async function runIntake(
     await audit(clinic.id, "kina", "kina.error", { type: "case", id: c.id }, { error: String(e) });
     return { caseId: c.id, action: "handed_to_staff" as const };
   }
+}
+
+function teamNextFor(clinic: Clinic): string {
+  return hoursContext(clinic).teamNext;
 }

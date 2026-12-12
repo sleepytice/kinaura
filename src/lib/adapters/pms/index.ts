@@ -18,6 +18,7 @@ export async function pmsContext(clinicId: string): Promise<PmsClinicContext> {
   return {
     clinicId,
     timezone: clinic.timezone,
+    openingHours: clinic.openingHours,
     practitioners: pracs
       .filter((r) => r.p.externalId)
       .map((r) => ({

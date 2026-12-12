@@ -43,6 +43,9 @@ export interface KinaContext {
   knownPatient: boolean;
   history: PmsHistory | null;
   now: string; // human-readable local time at the clinic
+  clinicHours: string; // "Mon–Fri 8 am to 6 pm; Sat 8 am to 1 pm; Sun closed"
+  teamOpenNow: boolean;
+  teamNext: string; // when a person can next act: "today", "tomorrow (Monday) from 8 am", ...
 }
 
 export interface TranscriptLine {

@@ -6,6 +6,7 @@ import { getEmail } from "@/lib/adapters/email";
 import { Button, Card, inputCls } from "@/components/ui";
 import { displayPhone } from "@/lib/phone";
 import { updateClinic } from "../actions";
+import { DEFAULT_HOURS, WEEKDAYS, clockLabel } from "@/lib/hours";
 
 export default async function SettingsPage() {
   const { user, clinic } = await requireStaff();
@@ -58,6 +59,30 @@ export default async function SettingsPage() {
             Check-in after (days)
             <input name="checkInDays" type="number" defaultValue={clinic.checkInDays} className={inputCls} disabled={!admin} />
           </label>
+          <fieldset className="col-span-2 mt-2">
+            <legend className="font-medium">Opening hours</legend>
+            <p className="text-xs text-muted">
+              When your team can pick things up. Kina only promises follow-ups inside these hours, and offers appointments inside them. Use e.g. &quot;8:00-18:00&quot; or &quot;closed&quot;.
+            </p>
+            <div className="mt-2 grid grid-cols-[4rem_1fr] items-center gap-x-3 gap-y-1.5">
+              {WEEKDAYS.map((d) => {
+                const h = (clinic.openingHours ?? DEFAULT_HOURS)[d];
+                return (
+                  <label key={d} className="contents">
+                    <span className="text-muted">{d}</span>
+                    <input
+                      name={`hours_${d}`}
+                      defaultValue={h ? `${h.open}-${h.close}` : "closed"}
+                      placeholder="closed"
+                      title={h ? `${clockLabel(h.open)} to ${clockLabel(h.close)}` : "Closed"}
+                      className={inputCls}
+                      disabled={!admin}
+                    />
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
           {admin ? <Button className="col-span-2 justify-self-start">Save</Button> : <p className="col-span-2 text-xs text-muted">Only an admin can change these.</p>}
         </form>
       </Card>

@@ -15,6 +15,13 @@
       "when": 1797104473609,
       "tag": "0001_rename_kai_to_kina",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797105875948,
+      "tag": "0002_opening_hours",
+      "breakpoints": true
     }
   ]
 }

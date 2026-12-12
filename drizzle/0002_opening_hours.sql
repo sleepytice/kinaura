@@ -1,0 +1,1 @@
+ALTER TABLE "clinics" ADD COLUMN "opening_hours" jsonb DEFAULT '{"Mon":{"open":"08:00","close":"18:00"},"Tue":{"open":"08:00","close":"18:00"},"Wed":{"open":"08:00","close":"18:00"},"Thu":{"open":"08:00","close":"18:00"},"Fri":{"open":"08:00","close":"18:00"},"Sat":{"open":"08:00","close":"13:00"},"Sun":null}'::jsonb NOT NULL;
