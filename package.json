@@ -13,7 +13,7 @@
     "db:reset": "tsx src/db/seed.ts --reset",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "vercel-build": "drizzle-kit migrate && next build",
+    "vercel-build": "bash scripts/vercel-build.sh",
     "nookal:check": "tsx scripts/nookal-check.ts"
   },
   "dependencies": {

@@ -49,7 +49,7 @@ Case states: `intake → awaiting_review → plan_sent → booked → monitoring
 
 ## Going live checklist
 
-1. **Hosting**: Vercel project + Postgres in Sydney. Set env vars from `.env.example`. Build command runs migrations (`npm run vercel-build`). Vercel Hobby only allows daily crons; the hourly/15-min schedules need Pro (or an external scheduler).
+1. **Hosting**: Vercel project + Postgres in Sydney (Neon via the Vercel Marketplace sets `DATABASE_URL`). Set env vars from `.env.example`. The build runs migrations (`scripts/vercel-build.sh`) and seeds demo data when `SEED_DEMO=true`. Crons in `vercel.json` are daily (10am Sydney check-ins, 3am sync) because Vercel Hobby only allows daily jobs; on Pro, make check-ins hourly and sync every 15 minutes.
 2. **Kai**: set `ANTHROPIC_API_KEY`. Run the simulator flows and check tone, safety and plan quality with a physio.
 3. **Nookal**: CPS admin creates an API key (Practice > Setup > API Keys), run `npm run nookal:check`, fix any field mappings, set `PMS_MODE=live`. Ask Nookal about API v3.
 4. **SMS/WhatsApp**: Twilio account, AU number (needs regulatory bundle), set webhook to `/api/webhooks/twilio`, `MESSAGING_MODE=live`. WhatsApp needs a Meta-approved sender.
